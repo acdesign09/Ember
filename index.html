@@ -244,13 +244,13 @@
 
     .letter-label {
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 28px);
+      left: 58%;
+      top: calc(100% - 4px);
       width: max-content;
-      max-width: 70vw;
+      max-width: 150px;
       padding: 6px 12px;
       border: 1px solid rgba(243, 232, 214, 0.24);
-      border-radius: 999px;
+      border-radius: 14px;
       background: rgba(18, 13, 11, 0.94);
       color: var(--paper);
       font-family: var(--serif);
@@ -262,14 +262,14 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       opacity: 0;
       pointer-events: none;
-      transform: translateX(-50%) translateY(6px);
+      transform: translateY(6px);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     #ember-letter:hover .letter-label,
     #ember-letter:focus-visible .letter-label {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateY(0);
     }
 
     #ember-letter:hover .letter-paper,
@@ -480,6 +480,103 @@
       line-height: 1.45;
     }
 
+    /* ---------- Glow layers ----------
+       Added on top of the artwork. Sizes and positions are percentages of
+       the Ember slot, so they scale with the illustration and never move
+       the character. */
+    .flame-glow,
+    .flame-aura,
+    .letter-glow {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+    }
+
+    /* Warm light around the flame's head */
+    .flame-glow {
+      left: 36%;
+      top: 25%;
+      width: 70%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle,
+        rgba(255, 190, 120, 0.78) 0%,
+        rgba(242, 137, 77, 0.42) 34%,
+        rgba(242, 137, 77, 0.10) 62%,
+        transparent 74%);
+      animation: ember-breathe 4.8s ease-in-out infinite,
+                 ember-flicker 2.3s steps(1, end) infinite;
+    }
+
+    /* A wider, fainter wash of firelight on the wall and ground */
+    .flame-aura {
+      left: 36%;
+      top: 30%;
+      width: 230%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle,
+        rgba(242, 137, 77, 0.20) 0%,
+        rgba(194, 80, 31, 0.10) 38%,
+        transparent 68%);
+      animation: ember-breathe 6.4s ease-in-out infinite reverse;
+    }
+
+    /* Glow on the letter in Ember's hand */
+    .letter-glow {
+      left: 76.5%;
+      top: 44%;
+      width: 40%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle,
+        rgba(255, 244, 222, 0.95) 0%,
+        rgba(255, 190, 120, 0.55) 26%,
+        rgba(242, 137, 77, 0.2) 52%,
+        transparent 70%);
+      animation: letter-pulse 2.6s ease-in-out infinite;
+    }
+
+    #ember-letter:hover ~ .letter-glow,
+    #ember-letter:focus-visible ~ .letter-glow {
+      animation: none;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.25);
+      transition: transform 0.3s ease;
+    }
+
+    /* The tooltip also floats up by itself after a moment, so people who
+       don't hover (phones) still see it. It hides once they interact. */
+    #ember-letter.hint .letter-label {
+      opacity: 1;
+      transform: translateY(0);
+      animation: hint-bob 3s ease-in-out infinite;
+    }
+
+    @keyframes ember-breathe {
+      0%, 100% { opacity: 0.72; scale: 0.96; }
+      50% { opacity: 1; scale: 1.06; }
+    }
+
+    @keyframes ember-flicker {
+      0% { filter: brightness(1); }
+      18% { filter: brightness(1.12); }
+      31% { filter: brightness(0.94); }
+      57% { filter: brightness(1.08); }
+      74% { filter: brightness(0.97); }
+    }
+
+    @keyframes letter-pulse {
+      0%, 100% { opacity: 0.55; scale: 0.9; }
+      50% { opacity: 1; scale: 1.08; }
+    }
+
+    @keyframes hint-bob {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -4px; }
+    }
+
     @keyframes halo {
       0%,
       100% { opacity: 0.7; }
@@ -551,6 +648,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .flame-glow,
+      .flame-aura,
+      .letter-glow,
+      #ember-letter.hint .letter-label {
+        animation: none !important;
+      }
+
       .ember-halo,
       .letter-paper,
       .letter-flame,
@@ -586,7 +690,9 @@
     -->
     <div class="porch-backdrop" aria-hidden="true">
       <div class="ember-slot">
+        <div class="flame-aura" aria-hidden="true"></div>
         <div class="ember-figure" aria-hidden="true"></div>
+        <div class="flame-glow" aria-hidden="true"></div>
         <button
           id="ember-letter"
           type="button"
@@ -594,8 +700,9 @@
           aria-expanded="false"
           aria-controls="letter"
         >
-          <span class="letter-label">Read a sample Friday letter</span>
+          <span class="letter-label">Click to read a sample Friday letter</span>
         </button>
+        <div class="letter-glow" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -656,6 +763,15 @@
       };
 
       if (!ui.porch || !ui.letter || !ui.trigger || !ui.back) return;
+
+      // Gentle hint: after a moment, float the tooltip up by itself so people
+      // on phones (no hover) know the letter is clickable. Stops on first touch.
+      const hintTimer = window.setTimeout(() => ui.trigger.classList.add("hint"), 2200);
+      const stopHint = () => {
+        window.clearTimeout(hintTimer);
+        ui.trigger.classList.remove("hint");
+      };
+      ["pointerenter", "focus", "click"].forEach((evt) => ui.trigger.addEventListener(evt, stopHint, { once: true }));
 
       const page = new AbortController();
       let letterKeys = null;

@@ -1,0 +1,27 @@
+# Ember website: project rules
+
+Ember is a weekly letter that recognizes the effort in someone's job search. This repo is the landing page ("Ember's Porch") plus a sample letter. Alex, the owner, is a UX designer and not a coder: do the code, git and deploy work yourself, explain changes in plain English, and finish by giving a direct Vercel preview link.
+
+## Hard rules
+- **Never read, print or dump `reference/background2.svg`.** It is about 7 MB (21,000 paths). Treat it as an image. If you need facts, use a script that prints only counts or the viewBox (5734 x 3200).
+- **Never change the flame character's position or size.** The `.ember-slot` percentages (left, top, width, height) are tuned to the artwork. Add new layers inside the slot using percentages; don't move the slot.
+- **Never simplify or re-trace the artwork** to fix a rendering problem. Detail is the point.
+- Make one focused change at a time and verify it before the next.
+
+## How the page is built
+- Everything is in `index.html` (CSS, markup and a small script). No build step.
+- Artwork: `reference/background2.svg` (porch), `reference/flame guy.svg` (character), `reference/background.png` (original PNG, reference only).
+- `.porch-backdrop` keeps the artwork at a 1000:563 proportion on desktop; the flame's percentages are relative to it. Phones have their own override in the `max-width: 900px` block.
+- Glow layers (`.flame-glow`, `.flame-aura`, `.letter-glow`) sit on top of the art with `mix-blend-mode: screen`. They respect `prefers-reduced-motion`.
+
+## Lessons already learned
+- The faint outlines on the porch art were anti-aliasing seams between touching shapes, not strokes. Each path now carries a thin stroke in its own fill colour to overlap neighbours. If the art is ever re-exported from Affinity or Recraft, re-apply that step or the outlines will return. (A blur, a PNG swap and re-tracing were not fixes.)
+- The SVG is 5734:3200 (about 1.792) while the CSS assumes 1000:563 (about 1.776), so the art is stretched about 1%. Known and left alone because the flame's position depends on it.
+- Preview deployments sit behind Vercel sign-in, so automated tools can't open them. Check changes with a local render (Chrome headless on the file) and then hand Alex the preview link.
+
+## Known open issues
+- On phones the intro card covers the flame and the letter, so the letter can't be tapped. Needs a mobile layout fix.
+
+## Branches and deploys
+- Vercel project `ember-preview` builds every branch. Preview URL pattern: `https://ember-preview-git-<branch-with-slashes-as-dashes>-cwalexchen-9580.vercel.app`
+- Main working branch: `work/ember-experience-rebuild`.
