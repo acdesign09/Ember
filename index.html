@@ -88,7 +88,7 @@
     .porch {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+      grid-template-columns: minmax(0, 1fr) minmax(280px, min(400px, 36vw));
       align-items: center;
       column-gap: 36px;
       min-height: 100vh;
@@ -106,12 +106,22 @@
       /* Keep this layer at the illustration's 1000:563 proportions.
          The viewport clips the excess, just as background-size: cover did,
          while Ember's percentage coordinates now follow the actual artwork. */
+      /* When the art is wider than the window (squarer laptop windows),
+         slide it only as far as needed to keep Ember's letter (50.3%
+         across) and its "Click to read" bubble clear of the intro card
+         (660px covers the card, its margins, the bubble and a small gap), so as much
+         of the lantern room as possible stays in view. Never shows an edge.
+         When it is taller (ultra-wide screens), frame it a little below
+         centre so Ember's feet and the porch floor stay in view. On a
+         window that already matches the art, both resolve to 0. */
+      --art-w: max(100vw, 177.62dvh);
+      --art-h: max(100dvh, 56.3vw);
       inset: auto;
-      left: 50%;
-      top: 50%;
-      width: max(100vw, 177.62dvh);
-      height: max(100dvh, 56.3vw);
-      transform: translate(-50%, -50%);
+      left: clamp(100vw - var(--art-w), 100vw - 660px - var(--art-w) * 0.503, 0px);
+      top: clamp(100dvh - var(--art-h), 50dvh - var(--art-h) * 0.56, 0px);
+      width: var(--art-w);
+      height: var(--art-h);
+      transform: none;
       background-color: var(--night);
       background-image: var(--porch-art);
       background-repeat: no-repeat;
