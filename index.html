@@ -554,73 +554,52 @@
       animation: hint-bob 3s ease-in-out infinite;
     }
 
-    /* ---------- Lantern-lit room ----------
-       Light from the lantern on the desk, layered over the artwork.
-       Positions are percentages of the porch backdrop (the whole
-       illustration), so they line up with the painted doorway, window
-       and floor patches at every screen size. The four light layers sit
-       in one group that flickers together, so the room, window and floor
-       all brighten and dim as one light source. */
-    .lantern-light,
+    /* ---------- Light from the painting itself ----------
+       Instead of drawing glows, .lit-areas is a second copy of the porch
+       art with its darks pushed to black, so only the parts already
+       painted as lit (the doorway, the window panes, the light shapes on
+       the floor) remain. Screened over the art, it brightens those exact
+       painted shapes and nothing else. The clip keeps the stars out.
+       A small script fades it up and down like a lantern (see
+       "Living light" in the script).
+
+       .firelight is Ember's own light on the outside of the cabin: a
+       warm wash blended with "overlay", which brings up the colour and
+       grain of the wood underneath instead of laying a haze over it.
+       The script flickers it and moves it slightly, like a real flame.
+       Positions are percentages of the whole illustration; the centre
+       (45.3%, 53.9%) is Ember's head. */
+    .lit-areas,
+    .firelight,
     .lantern-flame {
       position: absolute;
       pointer-events: none;
-      mix-blend-mode: screen;
     }
 
-    .lantern-light {
+    .lit-areas {
       inset: 0;
-      animation: lamp-flicker 5.3s ease-in-out infinite;
+      background-image: var(--porch-art);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      filter: brightness(0.9) contrast(2.6) saturate(1.3);
+      mix-blend-mode: screen;
+      clip-path: polygon(13% 7%, 59% 7%, 59% 60%, 84% 60%, 84% 100%, 13% 100%);
+      opacity: 0.4;
     }
 
-    .lantern-light > div {
-      position: absolute;
-    }
-
-    /* The open doorway: warm light centred on the lantern */
-    .room-glow {
-      left: 15.3%;
-      top: 10.5%;
-      width: 22.2%;
-      height: 69%;
-      background: radial-gradient(ellipse 75% 60% at 32% 54%,
-        rgba(255, 200, 145, 0.6) 0%,
-        rgba(255, 160, 100, 0.26) 40%,
-        transparent 100%);
-    }
-
-    /* The six-pane window */
-    .window-glow {
-      left: 42%;
-      top: 17%;
-      width: 14.4%;
-      height: 39%;
+    .firelight {
+      left: 45.3%;
+      top: 53.9%;
+      width: 54%;
+      height: 88%;
+      transform: translate(-50%, -50%);
       background: radial-gradient(closest-side,
-        rgba(255, 190, 130, 0.52) 0%,
-        rgba(255, 160, 100, 0.22) 62%,
+        rgba(255, 176, 104, 0.9) 0%,
+        rgba(255, 150, 80, 0.5) 28%,
+        rgba(235, 120, 70, 0.16) 60%,
         transparent 100%);
-    }
-
-    /* Light spilling onto the porch floor */
-    .floor-glow {
-      background: radial-gradient(closest-side,
-        rgba(255, 140, 80, 0.45) 0%,
-        rgba(242, 110, 60, 0.18) 60%,
-        transparent 100%);
-    }
-
-    .floor-glow--door {
-      left: 18%;
-      top: 84%;
-      width: 44%;
-      height: 18%;
-    }
-
-    .floor-glow--window {
-      left: 53%;
-      top: 80%;
-      width: 25%;
-      height: 15%;
+      mix-blend-mode: overlay;
+      opacity: 0.5;
     }
 
     /* The lantern's own small, quick flame */
@@ -635,6 +614,7 @@
         rgba(255, 246, 226, 0.9) 0%,
         rgba(255, 200, 140, 0.5) 30%,
         transparent 70%);
+      mix-blend-mode: screen;
       animation: lantern-dance 0.9s ease-in-out infinite alternate,
                  lamp-flicker 2.1s ease-in-out infinite;
     }
@@ -861,7 +841,6 @@
       .flame-glow,
       .flame-aura,
       .letter-glow,
-      .lantern-light,
       .lantern-flame,
       .star,
       .shooting-star,
@@ -903,12 +882,8 @@
       If the file is missing, the night gradient underneath remains.
     -->
     <div class="porch-backdrop" aria-hidden="true">
-      <div class="lantern-light">
-        <div class="room-glow"></div>
-        <div class="window-glow"></div>
-        <div class="floor-glow floor-glow--door"></div>
-        <div class="floor-glow floor-glow--window"></div>
-      </div>
+      <div class="lit-areas"></div>
+      <div class="firelight"></div>
       <div class="lantern-flame"></div>
       <div class="night-sky">
         <span class="star" style="--x: 76.09%; --y: 4.77%; --t: 3.4s; --wait: -0.4s"></span>
@@ -1097,6 +1072,67 @@
           ui.status.hidden = added;
         }, { signal: page.signal });
       }
+    })();
+
+    // ---------- Living light ----------
+    // Real fire doesn't loop: it wavers at several speeds at once. Each
+    // frame mixes three layers of smooth random noise (slow swell, medium
+    // waver, quick flutter) to set the firelight's brightness, and nudges
+    // its centre so the light seems to move with the flame. The lantern
+    // inside is steadier, so it uses slower noise. Nothing runs for
+    // visitors who ask for reduced motion; the CSS values stay put.
+    (function () {
+      const fire = document.querySelector(".firelight");
+      const lit = document.querySelector(".lit-areas");
+      if (!fire || !lit) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function smoothNoise() {
+        const points = Array.from({ length: 256 }, Math.random);
+        return (t) => {
+          const i = Math.floor(t);
+          const f = t - i;
+          const a = points[i & 255];
+          const b = points[(i + 1) & 255];
+          return a + (b - a) * f * f * (3 - 2 * f);
+        };
+      }
+
+      const swell = smoothNoise();
+      const waver = smoothNoise();
+      const flutter = smoothNoise();
+      const driftX = smoothNoise();
+      const driftY = smoothNoise();
+      const lamp = smoothNoise();
+      let raf = 0;
+
+      function frame(ms) {
+        const t = ms / 1000;
+        const flame = 0.55 * swell(t * 1.1) + 0.3 * waver(t * 3.3) + 0.15 * flutter(t * 8.5);
+        const dx = (driftX(t * 0.7) - 0.5) * 6;
+        const dy = (driftY(t * 0.9) - 0.5) * 4 - flame * 2;
+        fire.style.opacity = (0.32 + 0.34 * flame).toFixed(3);
+        fire.style.transform =
+          `translate(calc(-50% + ${dx.toFixed(2)}%), calc(-50% + ${dy.toFixed(2)}%)) scale(${(0.97 + 0.06 * flame).toFixed(3)})`;
+        const glow = 0.7 * lamp(t * 0.6) + 0.3 * flutter(t * 2.2 + 40);
+        lit.style.opacity = (0.28 + 0.22 * glow).toFixed(3);
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (!raf && !calm.matches) raf = requestAnimationFrame(frame);
+      }
+
+      function stop() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        fire.style.opacity = "";
+        fire.style.transform = "";
+        lit.style.opacity = "";
+      }
+
+      calm.addEventListener("change", () => (calm.matches ? stop() : start()));
+      start();
     })();
   </script>
 </body>
