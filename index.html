@@ -500,7 +500,6 @@
       position: absolute;
       pointer-events: none;
       border-radius: 50%;
-      mix-blend-mode: screen;
     }
 
     /* Warm light around the flame's head */
@@ -566,70 +565,70 @@
 
     /* ---------- Trees in the wind ----------
        The trees are painted into the background, so each sway layer is a
-       copy of the art, clipped to one tree plus a margin of plain sky
-       around it. When the copy leans, its own sky covers the painted tree
+       pre-cut image of one tree plus a margin of plain sky around it
+       (reference/fx/tree-*.png, cut from the art). When the copy leans, its own sky covers the painted tree
        underneath, so no doubled edge shows. Each leans from its base on
        the rail (54.3% down), so the base never moves. The left tree's
-       clip stops at the cabin wall and under the roof eave. */
+       cut-out stops at the cabin wall and under the roof eave. */
     .tree-sway {
       position: absolute;
-      inset: 0;
       pointer-events: none;
-      background-image: var(--porch-art);
       background-repeat: no-repeat;
       background-size: 100% 100%;
-      transform-origin: 50% 54.3%;
+      transform-origin: 50% 100%;
       will-change: transform;
     }
 
+    /* Each image is pre-cut to one tree plus its sky margin; the boxes
+       below are where those cut-outs sit on the illustration. */
     .tree-sway--left {
-      clip-path: polygon(60.2% 18.6%, 67.4% 18.6%, 67.4% 37%, 69.2% 54.3%, 60.2% 54.3%);
+      left: 60.169%;
+      top: 18.563%;
+      width: 9.043%;
+      height: 35.75%;
+      background-image: url("./reference/fx/tree-left.png");
       --lean: 1.2deg;
       animation: tree-sway 7.3s ease-in-out infinite;
     }
 
     .tree-sway--right {
-      clip-path: polygon(91.8% 0%, 100% 0%, 100% 54.3%, 86% 54.3%, 90.2% 27%);
+      left: 85.996%;
+      top: 0;
+      width: 14.004%;
+      height: 54.313%;
+      background-image: url("./reference/fx/tree-right.png");
       --lean: 1.4deg;
       animation: tree-sway 8.9s ease-in-out -3.1s infinite;
     }
 
     /* ---------- Light on the floor ----------
        The lantern's light falling through the door and the window onto
-       the porch floor. Like .lit-areas, these are copies of the art with
-       the darks pushed to black, masked to the floor (doorway planks,
-       the rug in front of the door and the window patches), so only the
-       painted light shapes brighten. .floor-bloom is a blurred copy that
-       lets the light spill softly past the edges; the script drifts it a
-       few pixels as the lantern flame sways. */
+       the porch floor. Like .lit-areas, these are pre-made images of just
+       the painted light shapes on the floor (doorway planks, the rug and
+       the window patches), so only those shapes brighten. .floor-bloom is
+       a blurred version that lets the light spill softly past the edges;
+       the script drifts it a few pixels as the lantern flame sways. */
     .floor-light,
     .floor-bloom {
       position: absolute;
-      inset: 0;
+      left: 13.969%;
+      top: 63%;
+      width: 69.071%;
+      height: 37%;
       pointer-events: none;
-      background-image: var(--porch-art);
       background-repeat: no-repeat;
       background-size: 100% 100%;
-      mix-blend-mode: screen;
-      /* Soft-edged mask: the floor only, fading in from 63% down. */
-      -webkit-mask-image:
-        linear-gradient(to bottom, transparent 63%, #000 71%),
-        linear-gradient(to right, transparent 14%, #000 17%, #000 79%, transparent 83%);
-      -webkit-mask-composite: source-in;
-      mask-image:
-        linear-gradient(to bottom, transparent 63%, #000 71%),
-        linear-gradient(to right, transparent 14%, #000 17%, #000 79%, transparent 83%);
-      mask-composite: intersect;
     }
 
     .floor-light {
-      filter: brightness(1.1) contrast(1.8) saturate(0.7) sepia(0.35);
-      opacity: 0.45;
+      background-image: url("./reference/fx/floor-light.webp");
+      opacity: 0.34;
+      will-change: opacity;
     }
 
     .floor-bloom {
-      filter: brightness(1.2) contrast(1.8) saturate(0.7) sepia(0.4) blur(10px);
-      opacity: 0.4;
+      background-image: url("./reference/fx/floor-bloom.webp");
+      opacity: 0.3;
       will-change: transform, opacity;
     }
 
@@ -637,33 +636,49 @@
        Light reads by contrast: a cool night shade darkens everything the
        light doesn't reach, and fades away in pools around the two light
        sources, Ember (45.3%, 53.9%) and the lantern in the doorway
-       (22.5%, 48.3%), plus the window light on the floor (67%, 85%). Blended with "multiply", white means untouched, so
-       the scene keeps full colour near the flames and falls into shadow
-       with distance. The script breathes it with the flame: when Ember
-       flares, the shadows pull back. Stars and Ember sit above it. */
+       (22.5%, 48.3%), plus the window light on the floor (67%, 85%).
+       Near the flames the shade is see-through, so the scene keeps full
+       colour there and falls into shadow with distance. The script
+       breathes it with the flame: when Ember flares, the shadows pull
+       back. Stars and Ember sit above it. */
     .night-shade {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      mix-blend-mode: multiply;
-      background:
+      will-change: opacity;
+      /* A plain dark layer with see-through holes. The holes are a mask
+         (painted once), so nothing is re-blended while the light flickers. */
+      background: rgba(10, 7, 22, 0.64);
+      -webkit-mask-image:
         radial-gradient(ellipse 36% 58% at 45.3% 60%,
-          #fff 0%, rgba(255, 255, 255, 0.92) 28%, rgba(255, 255, 255, 0.45) 62%, transparent 100%),
+          transparent 0%, rgba(0, 0, 0, 0.08) 28%, rgba(0, 0, 0, 0.55) 62%, #000 100%),
         radial-gradient(ellipse 22% 50% at 24% 50%,
-          #fff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0.3) 75%, transparent 100%),
+          transparent 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.7) 75%, #000 100%),
         radial-gradient(ellipse 13% 9% at 67% 85%,
-          rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 60%, transparent 100%),
-        rgb(var(--shade, 96, 84, 104));
+          rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.6) 60%, #000 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(ellipse 36% 58% at 45.3% 60%,
+          transparent 0%, rgba(0, 0, 0, 0.08) 28%, rgba(0, 0, 0, 0.55) 62%, #000 100%),
+        radial-gradient(ellipse 22% 50% at 24% 50%,
+          transparent 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.7) 75%, #000 100%),
+        radial-gradient(ellipse 13% 9% at 67% 85%,
+          rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.6) 60%, #000 100%);
+      mask-composite: intersect;
     }
 
     /* ---------- Light from the painting itself ----------
-       Instead of drawing glows, .lit-areas is a second copy of the porch
-       art with its darks pushed to black, so only the parts already
-       painted as lit (the doorway, the window panes, the light shapes on
-       the floor) remain. Screened over the art, it brightens those exact
-       painted shapes and nothing else. The clip keeps the stars out.
-       A small script fades it up and down like a lantern (see
+       Instead of drawing glows, .lit-areas is a pre-made image of only the
+       parts already painted as lit (the doorway, the window panes, the
+       light shapes on the floor), with everything else see-through. Laid
+       over the art, it brightens those exact painted shapes and nothing
+       else. A small script fades it up and down like a lantern (see
        "Living light" in the script).
+
+       Performance: these light images are baked once (see CLAUDE.md) so
+       the browser never filters or re-blends the 21,000-shape painting
+       while the light moves. .firelight is the only layer that still
+       uses a blend mode.
 
        .firelight is Ember's own light on the outside of the cabin: a
        warm wash blended with "overlay", which brings up the colour and
@@ -679,14 +694,15 @@
     }
 
     .lit-areas {
-      inset: 0;
-      background-image: var(--porch-art);
+      left: 12.984%;
+      top: 7%;
+      width: 71.042%;
+      height: 93%;
+      background-image: url("./reference/fx/lit-areas.webp");
       background-repeat: no-repeat;
       background-size: 100% 100%;
-      filter: brightness(0.9) contrast(2.6) saturate(1.3);
-      mix-blend-mode: screen;
-      clip-path: polygon(13% 7%, 59% 7%, 59% 60%, 84% 60%, 84% 100%, 13% 100%);
-      opacity: 0.4;
+      opacity: 0.3;
+      will-change: opacity;
     }
 
     .firelight {
@@ -702,6 +718,7 @@
         transparent 100%);
       mix-blend-mode: overlay;
       opacity: 0.5;
+      will-change: opacity, transform;
     }
 
     /* The lantern's own small, quick flame */
@@ -716,29 +733,32 @@
         rgba(255, 246, 226, 0.9) 0%,
         rgba(255, 200, 140, 0.5) 30%,
         transparent 70%);
-      mix-blend-mode: screen;
       animation: lantern-dance 0.9s ease-in-out infinite alternate,
                  lamp-flicker 2.1s ease-in-out infinite;
     }
 
     /* ---------- Night sky ----------
        Each .star sits on one of the stars painted in the artwork
-       (--x, --y are percentages of the whole illustration) and softly
+       (--x, --y are percentages of the .night-sky box) and softly
        brightens on its own rhythm (--t) and offset (--wait), so they
        never twinkle in unison. A shooting star crosses the upper sky
        roughly every 22 seconds. */
+    /* The sky layer covers only the patch of sky with stars (58-92%
+       across, top 32%); star positions below are relative to it. */
     .night-sky {
       position: absolute;
-      inset: 0;
+      left: 58%;
+      top: 0;
+      width: 34%;
+      height: 32%;
       pointer-events: none;
-      mix-blend-mode: screen;
     }
 
     .star {
       position: absolute;
       left: var(--x);
       top: var(--y);
-      width: 1.1%;
+      width: 3.235%;
       aspect-ratio: 1;
       border-radius: 50%;
       transform: translate(-50%, -50%);
@@ -752,10 +772,10 @@
 
     .shooting-star {
       position: absolute;
-      left: 90%;
-      top: 3%;
-      width: 7%;
-      height: 0.25%;
+      left: 94.12%;
+      top: 9.375%;
+      width: 20.59%;
+      height: 0.78%;
       min-height: 1.5px;
       border-radius: 999px;
       background: linear-gradient(to left,
@@ -1004,19 +1024,19 @@
       <div class="firelight"></div>
       <div class="lantern-flame"></div>
       <div class="night-sky">
-        <span class="star" style="--x: 76.09%; --y: 4.77%; --t: 3.4s; --wait: -0.4s"></span>
-        <span class="star" style="--x: 64.28%; --y: 9.88%; --t: 4.7s; --wait: -2.1s"></span>
-        <span class="star" style="--x: 86.84%; --y: 5.94%; --t: 3.9s; --wait: -3.3s"></span>
-        <span class="star" style="--x: 82.09%; --y: 8.44%; --t: 5.2s; --wait: -1.0s"></span>
-        <span class="star" style="--x: 79.63%; --y: 11.54%; --t: 4.1s; --wait: -2.8s"></span>
-        <span class="star" style="--x: 85.94%; --y: 10.88%; --t: 3.6s; --wait: -0.9s"></span>
-        <span class="star" style="--x: 83.78%; --y: 12.60%; --t: 4.9s; --wait: -4.0s"></span>
-        <span class="star" style="--x: 78.22%; --y: 15.32%; --t: 5.6s; --wait: -1.7s"></span>
-        <span class="star" style="--x: 83.28%; --y: 16.98%; --t: 3.8s; --wait: -2.5s"></span>
-        <span class="star" style="--x: 87.16%; --y: 18.31%; --t: 4.4s; --wait: -0.2s"></span>
-        <span class="star" style="--x: 76.81%; --y: 19.53%; --t: 5.0s; --wait: -3.6s"></span>
-        <span class="star" style="--x: 80.28%; --y: 19.48%; --t: 4.2s; --wait: -1.3s"></span>
-        <span class="star" style="--x: 69.88%; --y: 27.25%; --t: 6.1s; --wait: -2.2s"></span>
+        <span class="star" style="--x: 53.21%; --y: 14.91%; --t: 3.4s; --wait: -0.4s"></span>
+        <span class="star" style="--x: 18.47%; --y: 30.88%; --t: 4.7s; --wait: -2.1s"></span>
+        <span class="star" style="--x: 84.82%; --y: 18.56%; --t: 3.9s; --wait: -3.3s"></span>
+        <span class="star" style="--x: 70.85%; --y: 26.38%; --t: 5.2s; --wait: -1.0s"></span>
+        <span class="star" style="--x: 63.62%; --y: 36.06%; --t: 4.1s; --wait: -2.8s"></span>
+        <span class="star" style="--x: 82.18%; --y: 34.00%; --t: 3.6s; --wait: -0.9s"></span>
+        <span class="star" style="--x: 75.82%; --y: 39.38%; --t: 4.9s; --wait: -4.0s"></span>
+        <span class="star" style="--x: 59.47%; --y: 47.88%; --t: 5.6s; --wait: -1.7s"></span>
+        <span class="star" style="--x: 74.35%; --y: 53.06%; --t: 3.8s; --wait: -2.5s"></span>
+        <span class="star" style="--x: 85.76%; --y: 57.22%; --t: 4.4s; --wait: -0.2s"></span>
+        <span class="star" style="--x: 55.32%; --y: 61.03%; --t: 5.0s; --wait: -3.6s"></span>
+        <span class="star" style="--x: 65.53%; --y: 60.88%; --t: 4.2s; --wait: -1.3s"></span>
+        <span class="star" style="--x: 34.94%; --y: 85.16%; --t: 6.1s; --wait: -2.2s"></span>
         <span class="shooting-star"></span>
       </div>
       <div class="ember-slot">
@@ -1239,7 +1259,7 @@
         fire.style.transform =
           `translate(calc(-50% + ${dx.toFixed(2)}%), calc(-50% + ${dy.toFixed(2)}%)) scale(${(0.97 + 0.06 * flame).toFixed(3)})`;
         const glow = 0.7 * lamp(t * 0.6) + 0.3 * flutter(t * 2.2 + 40);
-        lit.style.opacity = (0.28 + 0.22 * glow).toFixed(3);
+        lit.style.opacity = (0.2 + 0.16 * glow).toFixed(3);
         // Shadows pull back when the flame flares and creep in when it dips.
         shade.style.opacity = (1 - 0.22 * flame).toFixed(3);
         // Light thrown onto the floor follows the lantern, more strongly,
@@ -1248,8 +1268,8 @@
         const gust = Math.max(0, draft(t * 0.35) - 0.68) / 0.32;
         const thrown = 0.5 * lamp(t * 0.9) + 0.3 * flutter(t * 2.6 + 40) + 0.2 * waver(t * 6 + 17);
         const lantern = (0.2 + 0.8 * thrown) * (1 - 0.55 * gust);
-        floor.style.opacity = (0.2 + 0.5 * lantern).toFixed(3);
-        bloom.style.opacity = (0.15 + 0.55 * lantern).toFixed(3);
+        floor.style.opacity = (0.15 + 0.38 * lantern).toFixed(3);
+        bloom.style.opacity = (0.11 + 0.41 * lantern).toFixed(3);
         const bx = (lampX(t * 0.5) - 0.5) * 0.7;
         const by = (lampY(t * 0.6) - 0.5) * 0.5;
         bloom.style.transform = `translate(${bx.toFixed(3)}%, ${by.toFixed(3)}%)`;
