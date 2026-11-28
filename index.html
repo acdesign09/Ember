@@ -603,31 +603,46 @@
     }
 
     @media (max-width: 900px) {
+      /* Phones and narrow tablets: the porch becomes a "scene" at the top
+         of the screen and the intro card sits below it, so the card never
+         covers Ember or the letter.
+
+         The scene keeps the artwork at its true 1000:563 proportion, so the
+         desktop .ember-slot percentages place Ember on exactly the same
+         rock. The scene is wider than the phone, and it slides sideways to
+         keep Ember centred (without ever showing an edge of the art). */
       .porch {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto;
-        align-items: end;
-        row-gap: 18px;
-        padding: min(54vh, 430px) 16px 20px;
+        --scene-h: max(clamp(340px, 68svh, 560px), 56.3vw);
+        --scene-w: calc(var(--scene-h) * 1.7762);
+        display: block;
+        overflow: clip;
+        padding: calc(var(--scene-h) - 28px) 16px 24px;
       }
 
       .porch-backdrop {
-        inset: 0;
-        left: 0;
+        left: clamp(100vw - var(--scene-w), 50vw - var(--scene-w) * 0.4715, 0px);
         top: 0;
-        width: 100%;
-        height: 100%;
+        width: var(--scene-w);
+        height: var(--scene-h);
         transform: none;
-        background-size: auto 100%;
-        background-position: center top;
       }
 
+      /* Soft fade from the art into the night colour behind the card. */
+      .porch-backdrop::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 12%;
+        background: linear-gradient(to bottom, transparent, var(--night));
+        pointer-events: none;
+      }
 
-      .ember-slot {
-        left: 37%;
-        top: 26%;
-        width: 20%;
-        height: 62%;
+      /* Keep the "Click to read" bubble on screen on narrow phones. */
+      .letter-label {
+        left: auto;
+        right: 0;
       }
 
       .intro-card {

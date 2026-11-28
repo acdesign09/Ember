@@ -11,7 +11,7 @@ Ember is a weekly letter that recognizes the effort in someone's job search. Thi
 ## How the page is built
 - Everything is in `index.html` (CSS, markup and a small script). No build step.
 - Artwork: `reference/background2.svg` (porch), `reference/flame guy.svg` (character), `reference/background.png` (original PNG, reference only).
-- `.porch-backdrop` keeps the artwork at a 1000:563 proportion on desktop; the flame's percentages are relative to it. Phones have their own override in the `max-width: 900px` block.
+- `.porch-backdrop` keeps the artwork at a 1000:563 proportion on desktop; the flame's percentages are relative to it. On phones (`max-width: 900px`) the porch becomes a scene at the top (same 1000:563 proportion, slid sideways to centre Ember) with the intro card below it, so the same `.ember-slot` percentages apply on every screen size.
 - Glow layers (`.flame-glow`, `.flame-aura`, `.letter-glow`) sit on top of the art with `mix-blend-mode: screen`. They respect `prefers-reduced-motion`.
 
 ## Lessons already learned
@@ -20,7 +20,7 @@ Ember is a weekly letter that recognizes the effort in someone's job search. Thi
 - Preview deployments sit behind Vercel sign-in, so automated tools can't open them. Check changes with a local render (Chrome headless on the file) and then hand Alex the preview link.
 
 ## Known open issues
-- On phones the intro card covers the flame and the letter, so the letter can't be tapped. Needs a mobile layout fix.
+- None recorded. (Phone layout fixed: card now sits below the scene.)
 
 ## Branches and deploys
 - Vercel project `ember-preview` builds every branch. Preview URL pattern: `https://ember-preview-git-<branch-with-slashes-as-dashes>-cwalexchen-9580.vercel.app`
