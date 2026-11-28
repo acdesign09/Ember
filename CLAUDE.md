@@ -13,6 +13,7 @@ Ember is a weekly letter that recognizes the effort in someone's job search. Thi
 - Artwork: `reference/background2.svg` (porch), `reference/flame guy.svg` (character), `reference/background.png` (original PNG, reference only).
 - `.porch-backdrop` keeps the artwork at a 1000:563 proportion on desktop; the flame's percentages are relative to it. On phones (`max-width: 900px`) the porch becomes a scene at the top (same 1000:563 proportion, slid sideways to centre Ember) with the intro card below it, so the same `.ember-slot` percentages apply on every screen size.
 - Glow layers (`.flame-glow`, `.flame-aura`, `.letter-glow`) sit on top of the art with `mix-blend-mode: screen`. They respect `prefers-reduced-motion`.
+- Environment light (`.lantern-light` with room, window and floor glows, plus `.lantern-flame`) sits directly in `.porch-backdrop`, positioned in percentages of the whole illustration. The group flickers as one light source. Measured against a 1600x900 headless render of the SVG (not the PNG, whose layout differs).
 
 ## Lessons already learned
 - The faint outlines on the porch art were anti-aliasing seams between touching shapes, not strokes. Each path now carries a thin stroke in its own fill colour to overlap neighbours. If the art is ever re-exported from Affinity or Recraft, re-apply that step or the outlines will return. (A blur, a PNG swap and re-tracing were not fixes.)
