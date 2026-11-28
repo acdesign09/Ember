@@ -584,6 +584,45 @@
       animation: tree-sway 8.9s ease-in-out -3.1s infinite;
     }
 
+    /* ---------- Light on the floor ----------
+       The lantern's light falling through the door and the window onto
+       the porch floor. Like .lit-areas, these are copies of the art with
+       the darks pushed to black, masked to the floor (doorway planks,
+       the rug in front of the door and the window patches), so only the
+       painted light shapes brighten. .floor-bloom is a blurred copy that
+       lets the light spill softly past the edges; the script drifts it a
+       few pixels as the lantern flame sways. */
+    .floor-light,
+    .floor-bloom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: var(--porch-art);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      mix-blend-mode: screen;
+      /* Soft-edged mask: the floor only, fading in from 63% down. */
+      -webkit-mask-image:
+        linear-gradient(to bottom, transparent 63%, #000 71%),
+        linear-gradient(to right, transparent 14%, #000 17%, #000 79%, transparent 83%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to bottom, transparent 63%, #000 71%),
+        linear-gradient(to right, transparent 14%, #000 17%, #000 79%, transparent 83%);
+      mask-composite: intersect;
+    }
+
+    .floor-light {
+      filter: brightness(1.1) contrast(1.8) saturate(0.7) sepia(0.35);
+      opacity: 0.45;
+    }
+
+    .floor-bloom {
+      filter: brightness(1.2) contrast(1.8) saturate(0.7) sepia(0.4) blur(10px);
+      opacity: 0.4;
+      will-change: transform, opacity;
+    }
+
     /* ---------- Night shade ----------
        Light reads by contrast: a cool night shade darkens everything the
        light doesn't reach, and fades away in pools around the two light
@@ -950,6 +989,8 @@
       <div class="tree-sway tree-sway--right"></div>
       <div class="lit-areas"></div>
       <div class="night-shade"></div>
+      <div class="floor-light"></div>
+      <div class="floor-bloom"></div>
       <div class="firelight"></div>
       <div class="lantern-flame"></div>
       <div class="night-sky">
@@ -1152,7 +1193,9 @@
       const fire = document.querySelector(".firelight");
       const lit = document.querySelector(".lit-areas");
       const shade = document.querySelector(".night-shade");
-      if (!fire || !lit || !shade) return;
+      const floor = document.querySelector(".floor-light");
+      const bloom = document.querySelector(".floor-bloom");
+      if (!fire || !lit || !shade || !floor || !bloom) return;
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       function smoothNoise() {
@@ -1172,6 +1215,9 @@
       const driftX = smoothNoise();
       const driftY = smoothNoise();
       const lamp = smoothNoise();
+      const draft = smoothNoise();
+      const lampX = smoothNoise();
+      const lampY = smoothNoise();
       let raf = 0;
 
       function frame(ms) {
@@ -1186,6 +1232,17 @@
         lit.style.opacity = (0.28 + 0.22 * glow).toFixed(3);
         // Shadows pull back when the flame flares and creep in when it dips.
         shade.style.opacity = (1 - 0.22 * flame).toFixed(3);
+        // Light thrown onto the floor follows the lantern, more strongly,
+        // with the odd quick dip when a draft catches the flame. The soft
+        // glow drifts a little as the flame sways.
+        const gust = Math.max(0, draft(t * 0.35) - 0.68) / 0.32;
+        const thrown = 0.5 * lamp(t * 0.9) + 0.3 * flutter(t * 2.6 + 40) + 0.2 * waver(t * 6 + 17);
+        const lantern = (0.2 + 0.8 * thrown) * (1 - 0.55 * gust);
+        floor.style.opacity = (0.2 + 0.5 * lantern).toFixed(3);
+        bloom.style.opacity = (0.15 + 0.55 * lantern).toFixed(3);
+        const bx = (lampX(t * 0.5) - 0.5) * 0.7;
+        const by = (lampY(t * 0.6) - 0.5) * 0.5;
+        bloom.style.transform = `translate(${bx.toFixed(3)}%, ${by.toFixed(3)}%)`;
         raf = requestAnimationFrame(frame);
       }
 
@@ -1200,6 +1257,9 @@
         fire.style.transform = "";
         lit.style.opacity = "";
         shade.style.opacity = "";
+        floor.style.opacity = "";
+        bloom.style.opacity = "";
+        bloom.style.transform = "";
       }
 
       calm.addEventListener("change", () => (calm.matches ? stop() : start()));
