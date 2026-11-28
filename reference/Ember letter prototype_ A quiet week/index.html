@@ -28,7 +28,14 @@ body.open .bar{opacity:1;pointer-events:auto}
 .bar select:focus-visible,.bar button:focus-visible{outline:2px solid var(--ember-hot);outline-offset:2px}
 #listen{min-width:72px}
 .bar button[aria-pressed="true"]{border-color:var(--ember);color:var(--ember-hot)}
-.proto{position:fixed;top:18px;left:18px;z-index:20;font-family:var(--sans);font-size:12px;color:rgba(243,232,214,.5)}
+/* way back to the porch, plus a gentle arrival for the envelope */
+.porch-link{position:fixed;top:14px;left:14px;z-index:35;display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:9999px;border:1px solid rgba(243,232,214,.22);background:rgba(28,21,18,.72);color:var(--paper);font-family:var(--sans);font-size:13px;text-decoration:none;backdrop-filter:blur(6px)}
+.porch-link:hover{border-color:var(--ember);color:var(--ember-hot)}
+.porch-link:focus-visible{outline:2px solid var(--ember-hot);outline-offset:2px}
+#seal .env-wrap{animation:env-arrive 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes env-arrive{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#seal .env-wrap{animation:none}}
+.proto{position:fixed;top:60px;left:18px;z-index:20;font-family:var(--sans);font-size:12px;color:rgba(243,232,214,.5)}
 /* story: paper cards */
 .story{position:relative;z-index:5;pointer-events:none}
 .step{min-height:115vh;display:flex;align-items:flex-end;padding:0 6vw 9vh}
@@ -156,6 +163,7 @@ body.sealed .card{opacity:0!important}
   <g id="L-fore"></g>
 </svg>
 <div class="warm" id="warm"></div><div class="grain"></div><div class="vig"></div>
+<a class="porch-link" href="../../index.html">← Back to porch</a>
 <div class="proto">Prototype · a quiet week (Oct 2), v3</div>
 
 <div class="bar">

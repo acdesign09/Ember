@@ -554,6 +554,36 @@
       animation: hint-bob 3s ease-in-out infinite;
     }
 
+    /* ---------- Hand-off to the envelope ----------
+       When the letter is clicked, its glow swells and the porch fades to
+       night, then the envelope page loads (it fades in from the same dark). */
+    .porch::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: var(--night);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease 0.25s;
+    }
+
+    body.leaving .porch::after {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.leaving .letter-glow {
+      animation: none;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(2.6);
+      transition: transform 0.6s ease-out;
+    }
+
+    body.leaving .letter-label {
+      opacity: 0 !important;
+    }
+
     @keyframes ember-breathe {
       0%, 100% { opacity: 0.72; scale: 0.96; }
       50% { opacity: 1; scale: 1.06; }
@@ -806,11 +836,25 @@
         window.scrollTo(0, 0);
       }
 
+      const envelopeUrl = "./reference/Ember%20letter%20prototype_%20A%20quiet%20week/index.html";
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
       function openLetter() {
         // Use the actual sample-letter experience, including its envelope,
         // scene-by-scene reading, and original recorded Ember voices.
-        window.location.assign("./reference/Ember%20letter%20prototype_%20A%20quiet%20week/index.html");
+        // First a short hand-off: the letter glows and the porch fades out.
+        if (document.body.classList.contains("leaving")) return;
+        if (calm.matches) {
+          window.location.assign(envelopeUrl);
+          return;
+        }
+        document.body.classList.add("leaving");
+        window.setTimeout(() => window.location.assign(envelopeUrl), 800);
       }
+
+      // Coming back with the browser's Back button can restore the faded
+      // page from memory; light the porch again.
+      window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
 
       function closeLetter() {
         if (document.body.dataset.view !== "letter") return;
