@@ -252,10 +252,14 @@
       animation: flame 1.5s ease-in-out infinite;
     }
 
+    /* The "Click to read" bubble sits just under the letter, with a small
+       pointer aimed up at the letter (just right of the centre of the
+       click area, where the letter sits in Ember's hand). --tail-x places the pointer along the bubble's top edge. */
     .letter-label {
+      --tail-x: 26px;
       position: absolute;
-      left: 58%;
-      top: calc(100% - 4px);
+      left: 12px;
+      top: calc(100% - 14px);
       width: max-content;
       max-width: 150px;
       padding: 6px 12px;
@@ -274,6 +278,20 @@
       pointer-events: none;
       transform: translateY(6px);
       transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .letter-label::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: var(--tail-x);
+      width: 14px;
+      height: 14px;
+      border-top: 1px solid rgba(243, 232, 214, 0.24);
+      border-left: 1px solid rgba(243, 232, 214, 0.24);
+      border-top-left-radius: 2px;
+      background: rgba(18, 13, 11, 0.94);
+      transform: translateX(-50%) rotate(45deg);
     }
 
     #ember-letter:hover .letter-label,
@@ -948,6 +966,7 @@
 
       /* Keep the "Click to read" bubble on screen on narrow phones. */
       .letter-label {
+        --tail-x: calc(100% - 30px);
         left: auto;
         right: 0;
       }
