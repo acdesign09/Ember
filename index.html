@@ -639,6 +639,53 @@
                  lamp-flicker 2.1s ease-in-out infinite;
     }
 
+    /* ---------- Night sky ----------
+       Each .star sits on one of the stars painted in the artwork
+       (--x, --y are percentages of the whole illustration) and softly
+       brightens on its own rhythm (--t) and offset (--wait), so they
+       never twinkle in unison. A shooting star crosses the upper sky
+       roughly every 22 seconds. */
+    .night-sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .star {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: 1.1%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle,
+        rgba(255, 250, 238, 0.95) 0%,
+        rgba(255, 228, 196, 0.45) 22%,
+        transparent 60%);
+      opacity: 0;
+      animation: twinkle var(--t) ease-in-out var(--wait) infinite;
+    }
+
+    .shooting-star {
+      position: absolute;
+      left: 90%;
+      top: 3%;
+      width: 7%;
+      height: 0.25%;
+      min-height: 1.5px;
+      border-radius: 999px;
+      background: linear-gradient(to left,
+        rgba(255, 250, 238, 0.95),
+        rgba(255, 228, 196, 0.35) 40%,
+        transparent);
+      transform-origin: 0 50%;
+      rotate: 148deg;
+      opacity: 0;
+      animation: shooting-star 22s linear 6s infinite;
+    }
+
     /* ---------- Hand-off to the envelope ----------
        When the letter is clicked, its glow swells and the porch fades to
        night, then the envelope page loads (it fades in from the same dark). */
@@ -693,6 +740,21 @@
       68% { opacity: 0.55; }
       74% { opacity: 0.9; }
       88% { opacity: 0.7; }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; scale: 0.6; }
+      45% { opacity: 0.15; scale: 0.8; }
+      60% { opacity: 1; scale: 1.15; }
+      75% { opacity: 0.3; scale: 0.9; }
+    }
+
+    /* Hidden most of the cycle; one quick streak near the start */
+    @keyframes shooting-star {
+      0% { opacity: 0; translate: 0 0; }
+      0.5% { opacity: 1; }
+      4% { opacity: 0; translate: -12vw 7.5vw; }
+      100% { opacity: 0; translate: -12vw 7.5vw; }
     }
 
     @keyframes lantern-dance {
@@ -801,6 +863,8 @@
       .letter-glow,
       .lantern-light,
       .lantern-flame,
+      .star,
+      .shooting-star,
       #ember-letter.hint .letter-label {
         animation: none !important;
       }
@@ -846,6 +910,22 @@
         <div class="floor-glow floor-glow--window"></div>
       </div>
       <div class="lantern-flame"></div>
+      <div class="night-sky">
+        <span class="star" style="--x: 76.09%; --y: 4.77%; --t: 3.4s; --wait: -0.4s"></span>
+        <span class="star" style="--x: 64.28%; --y: 9.88%; --t: 4.7s; --wait: -2.1s"></span>
+        <span class="star" style="--x: 86.84%; --y: 5.94%; --t: 3.9s; --wait: -3.3s"></span>
+        <span class="star" style="--x: 82.09%; --y: 8.44%; --t: 5.2s; --wait: -1.0s"></span>
+        <span class="star" style="--x: 79.63%; --y: 11.54%; --t: 4.1s; --wait: -2.8s"></span>
+        <span class="star" style="--x: 85.94%; --y: 10.88%; --t: 3.6s; --wait: -0.9s"></span>
+        <span class="star" style="--x: 83.78%; --y: 12.60%; --t: 4.9s; --wait: -4.0s"></span>
+        <span class="star" style="--x: 78.22%; --y: 15.32%; --t: 5.6s; --wait: -1.7s"></span>
+        <span class="star" style="--x: 83.28%; --y: 16.98%; --t: 3.8s; --wait: -2.5s"></span>
+        <span class="star" style="--x: 87.16%; --y: 18.31%; --t: 4.4s; --wait: -0.2s"></span>
+        <span class="star" style="--x: 76.81%; --y: 19.53%; --t: 5.0s; --wait: -3.6s"></span>
+        <span class="star" style="--x: 80.28%; --y: 19.48%; --t: 4.2s; --wait: -1.3s"></span>
+        <span class="star" style="--x: 69.88%; --y: 27.25%; --t: 6.1s; --wait: -2.2s"></span>
+        <span class="shooting-star"></span>
+      </div>
       <div class="ember-slot">
         <div class="flame-aura" aria-hidden="true"></div>
         <div class="ember-figure" aria-hidden="true"></div>
